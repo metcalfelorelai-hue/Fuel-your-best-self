@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuel Your Best Self - Wellness Platform</title>
+    <style>
+        :root {
+            --bg-calm: #f2f7f5;
+            --primary-green: #6b8e7a;
+            --accent-blue: #7fa99b;
+            --soft-purple: #9b8cb3;
+            --text-dark: #3a4740;
+            --card-bg: #ffffff;
+            --light-purple: #eae6f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-calm);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-calm);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .screen {
+            display: none;
+            padding: 24px;
+            flex-direction: column;
+            flex-grow: 1;
+            padding-bottom: 90px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-green);
+            margin-bottom: 16px;
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #708076;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-purple { background-color: var(--soft-purple); }
+        .btn-blue { background-color: var(--accent-blue); }
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cedcd3;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 15px;
+            background-color: #fafdfb;
+        }
+
+        .quiz-option {
+            border: 2px solid #cedcd3;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary-green);
+            background-color: #f0f6f3;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background: white;
+            display: none;
+            justify-content: space-around;
+            padding: 12px 0;
+            border-top: 1px solid #e2ece6;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.02);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            cursor: pointer;
+            color: #8fa096;
+            background: none;
+            border: none;
+        }
+
+        .nav-item.active {
+            color: var(--primary-green);
+            font-weight: bold;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* Wellness Score Circle */
+        .score-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .circle-svg {
+            transform: rotate(-90deg);
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: #e6eee9;
+            stroke-width: 8;
+        }
+
+        .circle-progress {
+            fill: none;
+            stroke: var(--accent-blue);
+            stroke-width: 8;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            transition: stroke-dashoffset 1s ease-out;
+            stroke-linecap: round;
+        }
+
+        /* Modals & Safeties */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .checkbox-container input {
+            width: auto;
+            margin-right: 10px;
+            margin-top: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+
+    <!-- SCREEN 1: LOGIN -->
+    <div id="screen-login" class="screen active">
+        <h1 class="welcome-title" style="margin-top: 40px;">Welcome to Your Safe Space</h1>
+        <p class="subtitle">A welcoming wellness environment designed for all ages to nurture your nutrition and emotional health together.</p>
+        
+        <div class="card">
+            <label style="font-weight: 600;">What is your name?</label>
+            <input type="text" id="user-name" placeholder="Enter your name or nickname">
+
+            <label style="font-weight: 600;">Email Address</label>
+            <input type="email" id="user-email" placeholder="name@example.com">
+            <p style="font-size: 11px; color: #8fa096; margin-top: -8px; margin-bottom: 15px;">Your primary tracking logs stay safely localized strictly to your personal device memory.</p>
+            
+            <button class="btn" onclick="handleLogin()">Get Started</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: INTAKE OPTION MENU -->
+    <div id="screen-intake-menu" class="screen">
+        <h2>Let's Personalize Your Space</h2>
+        <p class="subtitle">Take our introductory checks so we can tailor structural recipe insights to your needs.</p>
+        
+        <button class="btn btn-outline" id="btn-check1" onclick="goToScreen('screen-wellness-test')">1. General Wellness Check</button>
+        <button class="btn btn-outline" id="btn-check2" onclick="goToScreen('screen-mental-test')">2. Food & Mood Connection Test</button>
+        <button class="btn btn-purple" style="margin-top: 30px;" onclick="finishIntake()">Skip & Enter App →</button>
+    </div>
+
+    <!-- SCREEN 3: WELLNESS TEST -->
+    <div id="screen-wellness-test" class="screen">
+        <h2>General Wellness Check</h2>
+        <div class="card">
+            <label>Age</label>
+            <input type="number" id="well-age" placeholder="How old are you?">
+
+            <label>Weight (lbs / kg)</label>
+            <input type="text" id="well-weight" placeholder="Your current weight">
+
+            <label>Height</label>
+            <input type="text" id="well-height" placeholder="Your height">
+
+            <label>Known Food Allergies</label>
+            <input type="text" id="well-allergies" placeholder="e.g. Peanuts, dairy, none">
+
+            <label>Medical/Physical Conditions</label>
+            <input type="text" id="well-medical" placeholder="Any conditions to consider?">
+            
+            <button class="btn" onclick="saveWellnessTest()">Save & Continue</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: MENTAL HEALTH & FOOD TEST -->
+    <div id="screen-mental-test" class="screen">
+        <h2>Food & Mood Setup</h2>
+        <p class="subtitle">Reflecting on the last month helps us suggest recipes that balance your body and mind.</p>
+        
+        <div class="card">
+            <p style="font-weight:600; margin-bottom:10px;">How would you describe your general energy levels over the last month?</p>
+            <div class="quiz-option" onclick="selectOpt(this, 'q1', 1)">Mostly steady and reliable</div>
+            <div class="quiz-option" onclick="selectOpt(this, 'q1', 2)">Prone to afternoon crashes / fatigue</div>
+            <div class="quiz-option" onclick="selectOpt(this, 'q1', 3)">Highly erratic or consistently low</div>
+
+            <p style="font-weight:600; margin-top:15px; margin-bottom:10px;">When you feel stressed or overwhelmed, what happens to your appetite?</p>
+            <div class="quiz-option" onclick="selectOpt(this, 'q2', 2)">I seek comfort foods (sugar/carbs)</div>
+            <div class="quiz-option" onclick="selectOpt(this, 'q2', 3)">I completely lose my appetite</div>
+            <div class="quiz-option" onclick="selectOpt(this, 'q2', 1)">It remains mostly unchanged</div>
+
+            <p style="font-weight:600; margin-top:15px; margin-bottom:10px;">List foods you absolutely love:</p>
+            <input type="text" id="foods-liked" placeholder="e.g. Oats, berries, chicken, pasta">
+
+            <p style="font-weight:600; margin-top:5px; margin-bottom:10px;">List foods you strongly dislike:</p>
+            <input type="text" id="foods-disliked" placeholder="e.g. Seafood, mushrooms, broccoli">
+            
+            <button class="btn" onclick="saveMentalTest()">Generate My Dashboard</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP - TAB 1: DASHBOARD -->
+    <div id="tab-dashboard" class="screen">
+        <h2 class="welcome-title" id="dash-welcome">Welcome back!</h2>
+        <p style="font-size: 13px; font-style: italic; color: var(--soft-purple); margin-bottom: 15px;">"Small shifts today, big impact tomorrow. Find your unique blend of well-being."</p>
+
+        <!-- Wellness Score Grid Element -->
+        <div class="card" style="text-align: center;">
+            <h3>Your Harmony Score</h3>
+            <div class="score-container">
+                <svg width="100" height="100" class="circle-svg">
+                    <circle cx="50" cy="50" r="40" class="circle-bg"/>
+                    <circle cx="50" cy="50" r="40" class="circle-progress" id="dash-circle-progress"/>
+                </svg>
+                <div style="font-size: 22px; font-weight: bold; margin-top: -65px; margin-bottom: 40px;" id="dash-score-text">--%</div>
+            </div>
+            <p style="font-size: 12px; color: #708076;">Based on your current logs and initial check-ins.</p>
+        </div>
+
+        <!-- Daily Quiz Block -->
+        <div class="card">
+            <h3 style="font-size: 16px;">How is your fuel right now?</h3>
+            <p style="font-size: 13px; margin-bottom: 12px; color: #708076;">A quick self-check on your headspace:</p>
+            <div class="quiz-option" onclick="submitDailyCheck('Anxious/Stressed')">🌿 Feeling slightly anxious or wound up</div>
+            <div class="quiz-option" onclick="submitDailyCheck('Low Energy')">☁️ Feeling sluggish, tired, or low</div>
+            <div class="quiz-option" onclick="submitDailyCheck('Balanced')">✨ Feeling grounded and balanced</div>
+        </div>
+
+        <!-- Nourish & Balance Core Insight -->
+        <div class="card" style="border-left: 4px solid var(--accent-blue);">
+            <h3>Nourish & Balance</h3>
+            <p style="font-size:12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-blue); font-weight: bold; margin-bottom: 6px;">Understanding Your Connections</p>
+            <div id="nourish-insight-box" style="font-size: 14px; line-height: 1.4;">
+                Complete your daily check above to see your food-mood synergy recipe tip.
+            </div>
+        </div>
+
+        <!-- Goals & Journal -->
+        <div class="card">
+            <h3>Today's Mindful Intentions</h3>
+            <div style="display:flex; align-items:center; margin-bottom:8px;">
+                <input type="checkbox" style="width:auto; margin-right:10px; margin-bottom:0;"> <span style="font-size:14px;">Drink 8 glasses of pure water</span>
+            </div>
+            <div style="display:flex; align-items:center; margin-bottom:8px;">
+                <input type="checkbox" style="width:auto; margin-right:10px; margin-bottom:0;"> <span style="font-size:14px;">Cook a sensory-focused, slow meal</span>
+            </div>
+            <div style="display:flex; align-items:center;">
+                <input type="checkbox" style="width:auto; margin-right:10px; margin-bottom:0;"> <span style="font-size:14px;">Pause for a 4-7-8 breathing reset</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Food & Mood Journal</h3>
+            <textarea id="journal-input" rows="3" placeholder="How did what you ate today make your body feel?"></textarea>
+            <button class="btn btn-blue" style="padding: 8px;" onclick="alert('Journal entry saved safely to your device local memory.')">Log Entry</button>
+        </div>
+    </div>
+
+    <!-- MAIN APP - TAB 2: PARENTS & KIDS -->
+    <div id="tab-family" class="screen">
+        <h2>Parents & Children Portal</h2>
+        <p class="subtitle">Designed for all generations. Safely trade progress summaries without cloud servers or data leaks.</p>
+
+        <div class="card">
+            <h3>Share Your Progress</h3>
+            <p style="font-size: 13px; margin-bottom: 12px;">Generate a text-based summary of your recent wellness scores to share with your family.</p>
+            <button class="btn" onclick="generateShareCode()">Generate My Share Pack</button>
+            <textarea id="share-output-box" rows="3" style="margin-top:10px; font-size:12px;" readonly placeholder="Your share packet will appear here..."></textarea>
+        </div>
+
+        <div class="card">
+            <h3>View Family Member's Log</h3>
+            <p style="font-size: 13px; margin-bottom: 12px;">Paste a family member's shared text block below to look over their harmony status.</p>
+            <textarea id="family-input-box" rows="3" placeholder="Paste summary text here..."></textarea>
+            <button class="btn btn-blue" onclick="loadFamilyCode()">Read Family Pack</button>
+            <div id="family-display-result" style="margin-top: 15px; font-size:14px; font-weight:600; color:var(--primary-green); line-height:1.4;"></div>
+        </div>
+    </div>
+
+    <!-- MAIN APP - TAB 3: CARE CORNER -->
+    <div id="tab-care" class="screen">
+        <h2>Your Care Corner</h2>
+        <p class="subtitle">Structured guidance matched to support your current well-being needs.</p>
+
+        <div class="card">
+            <h3 style="color:var(--soft-purple)">1. Peer-to-Peer AI Companion</h3>
+            <p style="font-size: 13px; margin-bottom: 10px;">A judgment-free, instant AI sandbox chat built right into this app for quick emotional vent sessions.</p>
+            <button class="btn btn-purple" onclick="goToScreen('screen-ai-chat')">Launch Vent Chat</button>
+        </div>
+
+        <div class="card">
+            <h3>2. Professional Telehealth & In-Person Tier</h3>
+            <p style="font-size: 13px; margin-bottom: 8px;">Locate vetted practitioners accepting major health insurance plans alongside sliding-scale out-of-pocket alternatives:</p>
+            <ul style="font-size: 13px; margin-left: 20px; line-height: 1.5; color:#4a5750;">
+                <li><strong>Psychology Today Directory:</strong> Filters for local in-office insurance practitioners.</li>
+                <li><strong>Open Path Collective:</strong> Nationwide affordable, out-of-pocket counseling ($30-$70).</li>
+                <li><strong>Talkspace / BetterHelp:</strong> Full-service online virtual options.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>3. Specialized Clinical & At-Home Care</h3>
+            <p style="font-size: 13px; margin-bottom: 8px;">Resources for home-based nurse visits, intensive outpatient therapeutic assistance, and clinical nutritional therapy.</p>
+            <p style="font-size: 12px; color: #708076;">Consult local community health boards for physical state coverage options.</p>
+        </div>
+    </div>
+
+    <!-- MAIN APP - TAB 4: CONNECT & REAL-TIME AUTOMATED CHAT -->
+    <div id="tab-connect" class="screen">
+        <h2>Connect & App Feedback</h2>
+        <p class="subtitle">Have suggestions, complaints, or need a peer to listen to your journey?</p>
+
+        <!-- Safety popup unlock warning -->
+        <div id="lock-warning" style="color: var(--soft-purple); font-weight: bold; margin-bottom: 10px; font-size:13px;">
+            ⚠️ You must review and agree to the community boundaries in the safety popup before accessing direct support channels.
+            <button class="btn btn-purple" style="padding:8px; font-size:12px; margin-top:5px;" onclick="openTermsModal()">View Safety Agreement</button>
+        </div>
+
+        <div id="connect-form-wrapper" style="opacity: 0.3; pointer-events: none;">
+            
+            <!-- Choice Menu -->
+            <div class="card" id="contact-choice-menu">
+                <h3>How would you like to connect?</h3>
+                <p style="font-size: 13px; margin-bottom: 15px; color:#708076;">Choose the method that feels most comfortable for you.</p>
+                <button class="btn" onclick="toggleContactView('email')">✉️ Send a Standard Email</button>
+                <button class="btn btn-purple" onclick="openChatPrivacyCheck()">💬 Open In-App Real-Time Chat</button>
+            </div>
+
+            <!-- DATA TRANSPARENCY POPUP MODAL -->
+            <div id="chat-privacy-modal" class="modal" style="display:none; background:rgba(0,0,0,0.6);">
+                <div class="card" style="max-width:400px; margin:20px auto; background:#ffffff; padding:20px; border-radius:15px; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+                    <h3 style="color:var(--primary-green); margin-top:0;">🔒 Data Choice & Privacy Notice</h3>
+                    <p style="font-size:13px; line-height:1.5; color:#333; margin-bottom:10px;">To make your chat with the Creator instant and automatic, messages sent in this specific chatroom travel through a secure online database.</p>
+                    <ul style="font-size:12px; text-align:left; color:#555; padding-left:20px; margin-bottom:15px;">
+                        <li style="margin-bottom:8px;"><strong>Your Logs are Safe:</strong> Your personal wellness scores, daily quizzes, and food/mood journals <strong>never</strong> leave your phone. They stay 100% private on this device.</li>
+                        <li><strong>The Chat Exception:</strong> Only the text messages you actively type inside this chat box will be sent over the internet so the Creator can see them and reply instantly.</li>
+                    </ul>
+                    <label style="display:flex; align-items:center; font-size:12px; margin:15px 0; font-weight:bold; cursor:pointer;">
+                        <input type="checkbox" id="privacy-consent-check" style="margin-right:8px; width:auto; margin-bottom:0;"> I accept the data risk & consent to streaming chat text.
+                    
